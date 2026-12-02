@@ -109,7 +109,19 @@ class PageControllerTest extends TestCase {
 			->with('deck.page.index')
 			->willReturn('/index.php/apps/deck/');
 
+		$this->request->method('getRequestUri')->willReturn('/index.php/apps/deck/board/1/');
+
 		$response = $this->controller->redirectTrailingSlash('board/1');
 		$this->assertEquals('/index.php/apps/deck/board/1', $response->getRedirectURL());
+	}
+
+	public function testRedirectTrailingSlashKeepsQuery() {
+		$this->urlGenerator->method('linkToRoute')
+			->with('deck.page.index')
+			->willReturn('/index.php/apps/deck/');
+		$this->request->method('getRequestUri')->willReturn('/index.php/apps/deck/board/1/card/5/?view=list');
+
+		$response = $this->controller->redirectTrailingSlash('board/1/card/5');
+		$this->assertEquals('/index.php/apps/deck/board/1/card/5?view=list', $response->getRedirectURL());
 	}
 }
