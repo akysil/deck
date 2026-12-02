@@ -123,4 +123,13 @@ class PageController extends Controller {
 			return new RedirectResponse($this->urlGenerator->linkToRouteAbsolute('deck.page.index'));
 		}
 	}
+
+	/**
+	 * Treat URLs with a trailing slash like the same URL without it
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function redirectTrailingSlash(string $path): RedirectResponse {
+		return new RedirectResponse($this->urlGenerator->linkToRoute('deck.page.index') . $path);
+	}
 }

@@ -102,4 +102,14 @@ class PageControllerTest extends TestCase {
 		$response = $this->controller->index();
 		$this->assertEquals('main', $response->getTemplateName());
 	}
+
+	public function testRedirectTrailingSlash() {
+		$this->urlGenerator->expects($this->once())
+			->method('linkToRoute')
+			->with('deck.page.index')
+			->willReturn('/index.php/apps/deck/');
+
+		$response = $this->controller->redirectTrailingSlash('board/1');
+		$this->assertEquals('/index.php/apps/deck/board/1', $response->getRedirectURL());
+	}
 }

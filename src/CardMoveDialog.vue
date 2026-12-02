@@ -123,6 +123,7 @@ export default {
 		},
 
 		async moveCard() {
+			const boardId = this.card.boardId ?? this.stackById(this.card.stackId)?.boardId
 			this.copiedCard = { ...this.card }
 			this.copiedCard.stackId = this.selectedStack.id
 			await this.moveCardInStore({ card: this.copiedCard, oldBoardId: this.selectedBoard.id })
@@ -130,6 +131,10 @@ export default {
 				this.addNewCardInStore({ ...this.copiedCard })
 			}
 			this.modalShow = false
+			// The card left this board, so its URL here is no longer valid
+			if (parseInt(this.selectedBoard.id) !== parseInt(boardId) && this.$route?.name === 'card' && parseInt(this.$route.params.cardId) === this.card.id) {
+				this.$router.push({ name: 'board' })
+			}
 		},
 
 		async cloneCard() {

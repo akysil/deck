@@ -41,6 +41,49 @@ describe('CardMoveDialog', () => {
 		expect(canMoveCard.call(context({ PERMISSION_EDIT: true }, { stackId: 2 }))).toBe(true)
 	})
 
+	describe('moving a card', () => {
+		const { moveCard } = CardMoveDialog.methods
+
+		function moveContext({ targetBoardId, routeName = 'card', routeCardId = '5' }) {
+			return {
+				card: { id: 5, boardId: 1, stackId: 2 },
+				selectedBoard: { id: targetBoardId },
+				selectedStack: { id: 3, boardId: targetBoardId },
+				modalShow: true,
+				stackById: () => ({ boardId: 1 }),
+				moveCardInStore: jest.fn().mockResolvedValue(),
+				addNewCardInStore: jest.fn(),
+				$route: { name: routeName, params: { id: '1', cardId: routeCardId } },
+				$router: { push: jest.fn() },
+			}
+		}
+
+		it('leaves the URL of the moved card when it moves to another board', async () => {
+			const dialog = moveContext({ targetBoardId: 4 })
+			await moveCard.call(dialog)
+			expect(dialog.$router.push).toHaveBeenCalledWith({ name: 'board' })
+			expect(dialog.modalShow).toBe(false)
+		})
+
+		it('keeps the card open when it moves to another list of the same board', async () => {
+			const dialog = moveContext({ targetBoardId: 1 })
+			await moveCard.call(dialog)
+			expect(dialog.$router.push).not.toHaveBeenCalled()
+		})
+
+		it('keeps another open card open', async () => {
+			const dialog = moveContext({ targetBoardId: 4, routeCardId: '6' })
+			await moveCard.call(dialog)
+			expect(dialog.$router.push).not.toHaveBeenCalled()
+		})
+
+		it('does not navigate when no card is open', async () => {
+			const dialog = moveContext({ targetBoardId: 4, routeName: 'board' })
+			await moveCard.call(dialog)
+			expect(dialog.$router.push).not.toHaveBeenCalled()
+		})
+	})
+
 	it('only offers boards the user can edit as a target', () => {
 		const board = (id, canEdit) => ({ id, deletedAt: 0, archived: false, permissions: { PERMISSION_EDIT: canEdit } })
 		const boards = [board(1, true), board(2, false)]

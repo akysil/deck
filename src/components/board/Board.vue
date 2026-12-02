@@ -271,6 +271,10 @@ export default {
 
 					if (this.cardById(routeCardId)) {
 						this.toggleShowArchived(true)
+					} else {
+						// The card is not on this board (moved or deleted): loading the
+						// archived stacks replaced the cards, so load the board's cards again
+						await whileCurrent(this.loadStacks(boardId))
 					}
 				}
 

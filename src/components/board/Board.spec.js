@@ -122,6 +122,30 @@ describe('board widget lifecycle', () => {
 		expect(createSession).not.toHaveBeenCalled()
 	})
 
+	it('shows the archived stacks when the card of the URL is archived', async () => {
+		const board = context()
+		board.$route = { params: { cardId: '9' } }
+		board.cardById = jest.fn().mockReturnValueOnce(undefined).mockReturnValue({ id: 9 })
+		board.toggleShowArchived = jest.fn()
+		await Board.methods.fetchData.call(board)
+		expect(board.toggleShowArchived).toHaveBeenCalledWith(true)
+		expect(board.loadStacks).toHaveBeenCalledTimes(1)
+	})
+
+	it('loads the board cards again when the card of the URL is not on the board', async () => {
+		const board = context()
+		board.$route = { params: { cardId: '9' } }
+		board.cardById = jest.fn()
+		board.toggleShowArchived = jest.fn()
+		await Board.methods.fetchData.call(board)
+		expect(board.loadArchivedStacks).toHaveBeenCalledWith(7)
+		expect(board.loadStacks).toHaveBeenCalledTimes(2)
+		expect(board.loadStacks).toHaveBeenLastCalledWith(7)
+		expect(board.loadArchivedStacks.mock.invocationCallOrder[0]).toBeLessThan(board.loadStacks.mock.invocationCallOrder[1])
+		expect(board.toggleShowArchived).not.toHaveBeenCalled()
+		expect(createSession).toHaveBeenCalledWith(7)
+	})
+
 	it('still starts a session after a successful board load', async () => {
 		const board = context()
 		await Board.methods.fetchData.call(board)
