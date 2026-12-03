@@ -267,14 +267,10 @@ export default {
 				const routeCardId = this.$route?.params?.cardId ? parseInt(this.$route.params.cardId) : null
 				// If an archived card is requested, and we cannot find it in the current we load the archived stacks instead
 				if (routeCardId && !this.cardById(routeCardId)) {
-					await whileCurrent(this.loadArchivedStacks(boardId))
+					await whileCurrent(this.loadArchivedStacks(boardId, routeCardId))
 
 					if (this.cardById(routeCardId)) {
 						this.toggleShowArchived(true)
-					} else {
-						// The card is not on this board (moved or deleted): loading the
-						// archived stacks replaced the cards, so load the board's cards again
-						await whileCurrent(this.loadStacks(boardId))
 					}
 				}
 

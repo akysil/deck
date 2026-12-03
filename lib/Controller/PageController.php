@@ -131,6 +131,6 @@ class PageController extends Controller {
 	#[NoCSRFRequired]
 	public function redirectTrailingSlash(string $path): RedirectResponse {
 		$query = parse_url($this->request->getRequestUri(), PHP_URL_QUERY);
-		return new RedirectResponse($this->urlGenerator->linkToRoute('deck.page.index') . $path . ($query ? '?' . $query : ''));
+		return new RedirectResponse($this->urlGenerator->linkToRoute('deck.page.index') . $path . ($query === null || $query === '' ? '' : '?' . $query));
 	}
 }

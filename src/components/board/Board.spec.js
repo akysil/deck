@@ -132,17 +132,17 @@ describe('board widget lifecycle', () => {
 		expect(board.loadStacks).toHaveBeenCalledTimes(1)
 	})
 
-	it('loads the board cards again when the card of the URL is not on the board', async () => {
+	it('shows the board when the card of the URL is not on the board', async () => {
 		const board = context()
 		board.$route = { params: { cardId: '9' } }
 		board.cardById = jest.fn()
 		board.toggleShowArchived = jest.fn()
 		await Board.methods.fetchData.call(board)
-		expect(board.loadArchivedStacks).toHaveBeenCalledWith(7)
-		expect(board.loadStacks).toHaveBeenCalledTimes(2)
-		expect(board.loadStacks).toHaveBeenLastCalledWith(7)
-		expect(board.loadArchivedStacks.mock.invocationCallOrder[0]).toBeLessThan(board.loadStacks.mock.invocationCallOrder[1])
+		// The archived lookup is told which card it looks for, so a miss keeps the loaded cards
+		expect(board.loadArchivedStacks).toHaveBeenCalledWith(7, 9)
+		expect(board.loadStacks).toHaveBeenCalledTimes(1)
 		expect(board.toggleShowArchived).not.toHaveBeenCalled()
+		expect(showError).not.toHaveBeenCalled()
 		expect(createSession).toHaveBeenCalledWith(7)
 	})
 

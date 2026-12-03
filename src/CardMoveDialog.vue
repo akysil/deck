@@ -127,13 +127,13 @@ export default {
 			this.copiedCard = { ...this.card }
 			this.copiedCard.stackId = this.selectedStack.id
 			await this.moveCardInStore({ card: this.copiedCard, oldBoardId: this.selectedBoard.id })
-			if (parseInt(this.selectedBoard.id) === parseInt(this.selectedStack.boardId)) {
+			if (parseInt(this.selectedBoard.id) === parseInt(boardId)) {
 				this.addNewCardInStore({ ...this.copiedCard })
 			}
 			this.modalShow = false
 			// The card left this board, so its URL here is no longer valid
 			if (parseInt(this.selectedBoard.id) !== parseInt(boardId) && this.$route?.name === 'card' && parseInt(this.$route.params.cardId) === this.card.id) {
-				this.$router.push({ name: 'board' })
+				this.$router.replace({ name: 'board' })
 			}
 		},
 
