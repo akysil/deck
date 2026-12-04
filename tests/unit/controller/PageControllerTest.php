@@ -135,6 +135,17 @@ class PageControllerTest extends TestCase {
 		$this->assertEquals('/index.php/apps/deck/board/1?0', $response->getRedirectURL());
 	}
 
+	public function testRedirectTrailingSlashKeepsEncodedPath() {
+		$this->urlGenerator->method('linkToRoute')
+			->with('deck.page.index')
+			->willReturn('/index.php/apps/deck/');
+		$this->request->method('getRequestUri')->willReturn('/index.php/apps/deck/board/1%3F/card/5/?view=list');
+
+		// The router passes the decoded path
+		$response = $this->controller->redirectTrailingSlash('board/1?/card/5');
+		$this->assertEquals('/index.php/apps/deck/board/1%3F/card/5?view=list', $response->getRedirectURL());
+	}
+
 	public static function dataTrailingSlashRoute(): array {
 		return [
 			['upcoming', true],

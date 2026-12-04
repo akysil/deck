@@ -127,8 +127,9 @@ export default {
 			this.copiedCard = { ...this.card }
 			this.copiedCard.stackId = this.selectedStack.id
 			await this.moveCardInStore({ card: this.copiedCard, oldBoardId: this.selectedBoard.id })
-			if (parseInt(this.selectedBoard.id) === parseInt(boardId)) {
-				this.addNewCardInStore({ ...this.copiedCard })
+			if (parseInt(this.selectedBoard.id) === parseInt(this.selectedStack.boardId)) {
+				// Views across boards (Upcoming cards) still show the card, now on its new board
+				this.addNewCardInStore({ ...this.copiedCard, boardId: this.selectedBoard.id })
 			}
 			this.modalShow = false
 			// The card left this board, so its URL here is no longer valid

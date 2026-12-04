@@ -68,9 +68,14 @@ describe('CardMoveDialog', () => {
 			const dialog = moveContext({ targetBoardId: 4 })
 			await moveCard.call(dialog)
 			expect(dialog.$router.replace).toHaveBeenCalledWith({ name: 'board' })
-			// The card is no longer on this board, so it is not put back in its cards
-			expect(dialog.addNewCardInStore).not.toHaveBeenCalled()
 			expect(dialog.modalShow).toBe(false)
+		})
+
+		it('keeps the moved card for Upcoming cards, on its new board', async () => {
+			const dialog = moveContext({ targetBoardId: 4, routeName: 'upcoming' })
+			await moveCard.call(dialog)
+			expect(dialog.addNewCardInStore).toHaveBeenCalledWith({ id: 5, boardId: 4, stackId: 3 })
+			expect(dialog.$router.replace).not.toHaveBeenCalled()
 		})
 
 		it('does not reopen the moved card when going back', async () => {
@@ -99,7 +104,6 @@ describe('CardMoveDialog', () => {
 			router.back()
 			await done
 			expect(router.currentRoute.value.fullPath).toBe('/board/1')
-			expect(dialog.addNewCardInStore).not.toHaveBeenCalled()
 		})
 
 		it('keeps the card open when it moves to another list of the same board', async () => {

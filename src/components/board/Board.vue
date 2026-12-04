@@ -271,6 +271,9 @@ export default {
 
 					if (this.cardById(routeCardId)) {
 						this.toggleShowArchived(true)
+					} else if (parseInt(this.$route.params.cardId) === routeCardId) {
+						// The card is no longer on this board (moved or deleted): show the board without it
+						this.$router.replace({ name: 'board', params: { id: boardId } })
 					}
 				}
 

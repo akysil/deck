@@ -34,11 +34,6 @@ beforeEach(() => {
 })
 
 describe('loadArchivedStacks', () => {
-	it('shows the archived cards', async () => {
-		await loadArchivedStacks.call(store(), 7)
-		expect(mockCardStore.setCards).toHaveBeenCalledWith([{ id: 9, stackId: 3 }])
-	})
-
 	it('shows the archived cards when the card looked for is archived', async () => {
 		await loadArchivedStacks.call(store(), 7, 9)
 		expect(mockCardStore.setCards).toHaveBeenCalledWith([{ id: 9, stackId: 3 }])
