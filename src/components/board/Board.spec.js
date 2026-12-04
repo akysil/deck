@@ -122,6 +122,35 @@ describe('board widget lifecycle', () => {
 		expect(createSession).not.toHaveBeenCalled()
 	})
 
+	it('shows the archived stacks when the card of the URL is archived', async () => {
+		const board = context()
+		board.$route = { params: { cardId: '9' } }
+		board.$router = { replace: jest.fn() }
+		board.cardById = jest.fn().mockReturnValueOnce(undefined).mockReturnValue({ id: 9 })
+		board.toggleShowArchived = jest.fn()
+		await Board.methods.fetchData.call(board)
+		expect(board.toggleShowArchived).toHaveBeenCalledWith(true)
+		expect(board.loadStacks).toHaveBeenCalledTimes(1)
+		expect(board.$router.replace).not.toHaveBeenCalled()
+	})
+
+	it('shows the board when the card of the URL is not on the board', async () => {
+		const board = context()
+		board.$route = { params: { cardId: '9' } }
+		board.$router = { replace: jest.fn() }
+		board.cardById = jest.fn()
+		board.toggleShowArchived = jest.fn()
+		await Board.methods.fetchData.call(board)
+		// The archived lookup is told which card it looks for, so a miss keeps the loaded cards
+		expect(board.loadArchivedStacks).toHaveBeenCalledWith(7, 9)
+		expect(board.loadStacks).toHaveBeenCalledTimes(1)
+		expect(board.toggleShowArchived).not.toHaveBeenCalled()
+		// Leaving the card URL closes its sidebar or modal
+		expect(board.$router.replace).toHaveBeenCalledWith({ name: 'board', params: { id: 7 } })
+		expect(showError).not.toHaveBeenCalled()
+		expect(createSession).toHaveBeenCalledWith(7)
+	})
+
 	it('still starts a session after a successful board load', async () => {
 		const board = context()
 		await Board.methods.fetchData.call(board)
